@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Introduction to Bash — Jedha Bootcamp</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0f1117;
+            --bg-secondary: #161822;
+            --bg-card: #1c1f2e;
+            --bg-code: #12141f;
+            --text-primary: #e4e6f0;
+            --text-secondary: #9499b3;
+            --text-muted: #6b7094;
+            --accent: #5eead4;
+            --accent-dim: #2dd4a820;
+            --accent-border: #5eead440;
+            --warning: #fbbf24;
+            --warning-dim: #fbbf2415;
+            --danger: #f87171;
+            --danger-dim: #f8717115;
+            --info: #60a5fa;
+            --info-dim: #60a5fa15;
+            --success: #34d399;
+            --border: #262a3d;
+            --code-keyword: #c084fc;
+            --code-string: #5eead4;
+            --code-comment: #6b7094;
+            --code-command: #60a5fa;
+            --code-flag: #fbbf24;
+            --code-path: #f9a8d4;
+            --radius: 10px;
+            --font-body: 'DM Sans', sans-serif;
+            --font-heading: 'Source Serif 4', Georgia, serif;
+            --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 17px;
+            line-height: 1.75;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ===== SCROLL PROGRESS BAR ===== */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent), var(--info));
+            z-index: 1000;
+            transition: width 0.1s linear;
+        }
+
+        /* ===== NAVIGATION ===== */
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: #0f1117ee;
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border);
+            z-index: 999;
+            padding: 0 2rem;
+        }
+
+        .nav-inner {
+            max-width: 960px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 60px;
+        }
+
+        .nav-brand {
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            color: var(--accent);
+            font-weight: 600;
+            letter-spacing: -0.02em;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 0.25rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.8rem;
+            padding: 0.4rem 0.75rem;
+            border-radius: 6px;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--text-primary);
+            background: var(--bg-card);
+        }
+
+        /* ===== MAIN LAYOUT ===== */
+        .container {
+            max-width: 780px;
+            margin: 0 auto;
+            padding: 100px 1.5rem 6rem;
+        }
+
+        /* ===== HERO ===== */
+        .hero {
+            text-align: center;
+            padding: 3rem 0 4rem;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 3rem;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--accent);
+            background: var(--accent-dim);
+            border: 1px solid var(--accent-border);
+            padding: 0.35rem 1rem;
+            border-radius: 100px;
+            margin-bottom: 1.5rem;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .hero h1 {
+            font-family: var(--font-heading);
+            font-size: clamp(2.2rem, 5vw, 3.2rem);
+            font-weight: 700;
+            line-height: 1.15;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+        }
+
+        .hero-subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            max-width: 540px;
+            margin: 0 auto 2rem;
+            line-height: 1.6;
+        }
+
+        .hero-meta {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .hero-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .hero-meta-item svg { flex-shrink: 0; }
+
+        /* ===== LEARNING OBJECTIVES ===== */
+        .objectives {
+            background: var(--accent-dim);
+            border: 1px solid var(--accent-border);
+            border-radius: var(--radius);
+            padding: 1.75rem 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .objectives-title {
+            font-family: var(--font-heading);
+            font-weight: 600;
+            font-size: 1.05rem;
+            color: var(--accent);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .objectives ul {
+            list-style: none;
+            display: grid;
+            gap: 0.6rem;
+        }
+
+        .objectives li {
+            padding-left: 1.5rem;
+            position: relative;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .objectives li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        /* ===== SECTION HEADINGS ===== */
+        .section { margin-bottom: 3.5rem; }
+
+        .section > h2 {
+            font-family: var(--font-heading);
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .section > h3 {
+            font-family: var(--font-heading);
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 2rem 0 0.75rem;
+        }
+
+        .section > h4 {
+            font-family: var(--font-body);
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin: 1.5rem 0 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            font-size: 0.85rem;
+        }
+
+        .section p {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        .section p strong { color: var(--text-primary); }
+
+        /* ===== CODE BLOCKS ===== */
+        .code-block {
+            background: var(--bg-code);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            margin: 1rem 0 1.5rem;
+            overflow: hidden;
+        }
+
+        .code-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.6rem 1rem;
+            background: #0d0f18;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .code-label {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .code-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .code-dots span {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--border);
+        }
+
+        .code-dots span:nth-child(1) { background: #f87171; }
+        .code-dots span:nth-child(2) { background: #fbbf24; }
+        .code-dots span:nth-child(3) { background: #34d399; }
+
+        .code-block pre {
+            padding: 1.2rem 1.25rem;
+            overflow-x: auto;
+            font-family: var(--font-mono);
+            font-size: 0.88rem;
+            line-height: 1.7;
+        }
+
+        .code-block code { color: var(--text-primary); }
+
+        /* Syntax highlighting classes */
+        .hl-prompt { color: var(--accent); user-select: none; }
+        .hl-command { color: var(--code-command); font-weight: 500; }
+        .hl-flag { color: var(--code-flag); }
+        .hl-string { color: var(--code-string); }
+        .hl-path { color: var(--code-path); }
+        .hl-comment { color: var(--code-comment); font-style: italic; }
+        .hl-output { color: var(--text-muted); }
+        .hl-pipe { color: var(--danger); font-weight: 700; }
+        .hl-redirect { color: var(--warning); font-weight: 700; }
+        .hl-keyword { color: var(--code-keyword); }
+
+        /* ===== INLINE CODE ===== */
+        code:not(pre code) {
+            font-family: var(--font-mono);
+            font-size: 0.88em;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 0.15em 0.45em;
+            border-radius: 5px;
+            color: var(--accent);
+        }
+
+        /* ===== CALLOUT BOXES ===== */
+        .callout {
+            border-radius: var(--radius);
+            padding: 1.25rem 1.5rem;
+            margin: 1.5rem 0;
+            border-left: 3px solid;
+        }
+
+        .callout-title {
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .callout p { margin: 0; font-size: 0.95rem; }
+
+        .callout-analogy {
+            background: var(--info-dim);
+            border-color: var(--info);
+        }
+        .callout-analogy .callout-title { color: var(--info); }
+
+        .callout-warning {
+            background: var(--warning-dim);
+            border-color: var(--warning);
+        }
+        .callout-warning .callout-title { color: var(--warning); }
+
+        .callout-danger {
+            background: var(--danger-dim);
+            border-color: var(--danger);
+        }
+        .callout-danger .callout-title { color: var(--danger); }
+
+        .callout-tip {
+            background: var(--accent-dim);
+            border-color: var(--accent);
+        }
+        .callout-tip .callout-title { color: var(--accent); }
+
+        /* ===== COMMAND REFERENCE TABLE ===== */
+        .ref-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0 1.5rem;
+            font-size: 0.92rem;
+        }
+
+        .ref-table th {
+            text-align: left;
+            padding: 0.75rem 1rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .ref-table td {
+            padding: 0.65rem 1rem;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+        }
+
+        .ref-table td:first-child {
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            color: var(--accent);
+            white-space: nowrap;
+        }
+
+        .ref-table tr:hover td { background: var(--bg-card); }
+
+        /* ===== PRACTICE EXERCISES ===== */
+        .exercise {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem 1.75rem;
+            margin: 1.5rem 0;
+        }
+
+        .exercise-label {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            color: var(--warning);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.75rem;
+        }
+
+        .exercise-title {
+            font-family: var(--font-heading);
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+        }
+
+        .exercise p { color: var(--text-secondary); font-size: 0.95rem; }
+
+        .exercise ol {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            padding-left: 1.25rem;
+            margin: 0.5rem 0;
+        }
+
+        .exercise ol li { margin-bottom: 0.35rem; }
+
+        /* Solution toggle */
+        details {
+            margin-top: 1rem;
+        }
+
+        details summary {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--accent);
+            cursor: pointer;
+            padding: 0.5rem 0;
+            user-select: none;
+        }
+
+        details summary:hover { color: var(--text-primary); }
+
+        details[open] summary { margin-bottom: 0.5rem; }
+
+        /* ===== DIAGRAM / VISUAL ===== */
+        .visual-box {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 2rem;
+            margin: 1.5rem 0;
+            text-align: center;
+        }
+
+        .visual-box .diagram {
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            line-height: 1.9;
+            color: var(--text-secondary);
+            white-space: pre;
+            display: inline-block;
+            text-align: left;
+        }
+
+        .visual-box .diagram .hl-accent { color: var(--accent); font-weight: 600; }
+        .visual-box .diagram .hl-info { color: var(--info); }
+        .visual-box .diagram .hl-warning { color: var(--warning); }
+        .visual-box .diagram .hl-danger { color: var(--danger); }
+
+        .visual-caption {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            margin-top: 1rem;
+        }
+
+        /* ===== KEY CONCEPT CARDS ===== */
+        .concept-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .concept-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.25rem;
+        }
+
+        .concept-card h4 {
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+
+        .concept-card p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        /* ===== VIM VS NANO COMPARISON ===== */
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.25rem;
+            margin: 1.5rem 0;
+        }
+
+        .comparison-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+        }
+
+        .comparison-card h4 {
+            font-family: var(--font-heading);
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .comparison-card .subtitle {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .comparison-card ul {
+            list-style: none;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .comparison-card ul li {
+            padding: 0.3rem 0;
+            padding-left: 1.2rem;
+            position: relative;
+        }
+
+        .comparison-card ul li::before {
+            content: '›';
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            border-top: 1px solid var(--border);
+            padding-top: 2rem;
+            margin-top: 3rem;
+        }
+
+        .footer h3 {
+            font-family: var(--font-heading);
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+        }
+
+        .footer a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .footer a:hover { text-decoration: underline; }
+
+        .footer ul {
+            list-style: none;
+            display: grid;
+            gap: 0.5rem;
+        }
+
+        .footer li {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 640px) {
+            .nav-links { display: none; }
+            .concept-grid, .comparison { grid-template-columns: 1fr; }
+            .hero-meta { gap: 1rem; }
+            .container { padding: 80px 1rem 4rem; }
+        }
+
+        /* ===== ANIMATIONS ===== */
+        .section {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeUp 0.5s ease forwards;
+        }
+
+        @keyframes fadeUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section:nth-child(2) { animation-delay: 0.05s; }
+        .section:nth-child(3) { animation-delay: 0.1s; }
+        .section:nth-child(4) { animation-delay: 0.15s; }
+        .section:nth-child(5) { animation-delay: 0.2s; }
+    </style>
+</head>
+<body>
+
+<!-- Scroll progress bar -->
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- Navigation -->
+<nav class="nav">
+    <div class="nav-inner">
+        <span class="nav-brand">$ intro_to_bash</span>
+        <ul class="nav-links">
+            <li><a href="#prerequisites">Prerequisites</a></li>
+            <li><a href="#navigating">Navigating</a></li>
+            <li><a href="#files">Files</a></li>
+            <li><a href="#searching">Searching</a></li>
+            <li><a href="#plumbing">Plumbing</a></li>
+            <li><a href="#editors">Editors</a></li>
+        </ul>
+    </div>
+</nav>
+
+<div class="container">
+
+    <!-- HERO -->
+    <header class="hero">
+        <div class="hero-badge">Module 01 — From Zero to IT Hero</div>
+        <h1>Introduction to Bash</h1>
+        <p class="hero-subtitle">Learn to talk to your computer through the command line — the foundational skill behind system administration, automation, and cybersecurity.</p>
+        <div class="hero-meta">
+            <div class="hero-meta-item">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                ~45 min read
+            </div>
+            <div class="hero-meta-item">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+                No prerequisites
+            </div>
+            <div class="hero-meta-item">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                Hands-on exercises
+            </div>
+        </div>
+    </header>
+
+    <!-- LEARNING OBJECTIVES -->
+    <div class="objectives">
+        <div class="objectives-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            By the end of this lecture, you will be able to:
+        </div>
+        <ul>
+            <li>Explain what Bash is and why it matters in IT and cybersecurity</li>
+            <li>Navigate the file system using the terminal</li>
+            <li>Create, move, copy, and delete files and directories</li>
+            <li>Search for content inside files using <code>grep</code></li>
+            <li>Chain commands together using redirections and pipes</li>
+            <li>Edit files from the command line with Nano or Vim</li>
+        </ul>
+    </div>
+
+    <!-- SECTION 1: WHAT IS BASH? -->
+    <section class="section" id="prerequisites">
+        <h2>1. What is Bash?</h2>
+
+        <p>Every time you click a folder, rename a file, or search for a document, your operating system is executing commands behind the scenes. <strong>Bash</strong> (Bourne Again SHell) is a program that lets you type those commands directly, instead of clicking through menus.</p>
+
+        <div class="callout callout-analogy">
+            <div class="callout-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                Analogy
+            </div>
+            <p>Think of your computer as a restaurant. The <strong>graphical interface</strong> (GUI) is like ordering from a menu with pictures — easy, but limited to what's on the menu. <strong>Bash</strong> is like talking directly to the chef: you can ask for anything, combine ingredients however you want, and automate orders that repeat every day.</p>
+        </div>
+
+        <h3>The terminal, the shell, and Bash</h3>
+
+        <p>These three terms are often confused, so let's clear them up:</p>
+
+        <div class="concept-grid">
+            <div class="concept-card">
+                <h4>Terminal</h4>
+                <p>The window where you type. It's just the interface — like a phone screen is to a phone call.</p>
+            </div>
+            <div class="concept-card">
+                <h4>Shell</h4>
+                <p>The program that reads what you type, interprets it, and tells the OS what to do. The brain behind the window.</p>
+            </div>
+            <div class="concept-card">
+                <h4>Bash</h4>
+                <p>One specific shell — the most common one on Linux and macOS. Others exist (Zsh, Fish), but Bash is the standard.</p>
+            </div>
+            <div class="concept-card">
+                <h4>Command</h4>
+                <p>An instruction you type into the shell. Example: <code>ls</code> means "list the files here."</p>
+            </div>
+        </div>
+
+        <h3>How to open a terminal</h3>
+
+        <table class="ref-table">
+            <thead><tr><th>OS</th><th>How to open</th><th>Default shell</th></tr></thead>
+            <tbody>
+                <tr><td>Linux</td><td><code>Ctrl + Alt + T</code> or search "Terminal"</td><td>Bash</td></tr>
+                <tr><td>macOS</td><td>Spotlight → "Terminal"</td><td>Zsh (Bash-compatible)</td></tr>
+                <tr><td>Windows</td><td>Install <strong>WSL</strong> (Windows Subsystem for Linux), then open "Ubuntu" from the Start menu</td><td>Bash via WSL</td></tr>
+            </tbody>
+        </table>
+
+        <div class="callout callout-tip">
+            <div class="callout-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                Tip
+            </div>
+            <p>On Windows, <strong>WSL</strong> gives you a real Linux environment. It's the recommended way to learn Bash on Windows — much better than using Git Bash or PowerShell for this course.</p>
+        </div>
+
+        <h3>Anatomy of a command</h3>
+
+        <p>Almost every Bash command follows the same structure:</p>
+
+        <div class="visual-box">
+            <div class="diagram"><span class="hl-accent">command</span>   <span class="hl-info">-options</span>   <span class="hl-warning">argument(s)</span>
+
+<span class="hl-accent">ls</span>        <span class="hl-info">-l -a</span>      <span class="hl-warning">/home/user</span>
+  ↑           ↑             ↑
+what to do   how to do it   what to do it on</div>
+            <div class="visual-caption">Options modify behavior. Arguments are what the command acts on. Both are optional depending on the command.</div>
+        </div>
+
+    </section>
+
+    <!-- SECTION 2: NAVIGATING THE FILE SYSTEM -->
+    <section class="section" id="navigating">
+        <h2>2. Navigating the file system</h2>
+
+        <p>Before doing anything, you need to know <em>where you are</em> and how to <em>move around</em>. In the terminal, there are no visual folder icons — you navigate with commands.</p>
+
+        <div class="callout callout-analogy">
+            <div class="callout-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                Analogy
+            </div>
+            <p>Imagine the file system as a building. Each <strong>directory</strong> (folder) is a room. You always start in your "home" room. <code>pwd</code> tells you which room you're in. <code>ls</code> lets you look around the room. <code>cd</code> lets you walk to another room.</p>
+        </div>
+
+        <h3><code>pwd</code> — Where am I?</h3>
+
+        <p><code>pwd</code> stands for <strong>Print Working Directory</strong>. It outputs the full path to your current location.</p>
+
+        <div class="code-block">
+            <div class="code-header">
+                <span class="code-label">Terminal</span>
+                <div class="code-dots"><span></span><span></span><span></span></div>
+            </div>
+            <pre><code><span class="hl-prompt">$ </span><span class="hl-command">pwd</span>
+<span class="hl-output">/home/user</span></code></pre>
+        </div>
+
+        <p>The output <code>/home/user</code> is an <strong>absolute path</strong> — it describes the exact location starting from the root <code>/</code> of the file system. Think of it as a full postal address.</p>
+
+        <h3><code>ls</code> — What's in this directory?</h3>
+
+        <p><code>ls</code> lists the contents of a directory. Without arguments, it shows the current directory.</p>
+
+        <div class="code-block">
+            <div class="code-header">
+                <span class="code-label">Terminal</span>
+                <div class="code-dots"><span></span><span></span><span></span></div>
+            </div>
+            <pre><code><span class="hl-prompt">$ </span><span class="hl-command">ls</span>
+<span class="hl-output">Desktop  Documents  Downloads  Music  Pictures</span>
+
+<span class="hl-comment"># With options for more detail:</span>
+<span class="hl-prompt">$ </span><span class="hl-command">ls</span> <span class="hl-flag">-l -a -h</span>
+<span class="hl-output">total 32K
+drwxr-xr-x  5 user user 4.0K May  1 10:23 .
+drwxr-xr-x  3 root root 4.0K Apr 12 08:00 ..
+-rw-r--r--  1 user user  220 Apr 12 08:00 .bashrc
+drwxr-xr-x  2 user user 4.0K May  1 10:23 Desktop
+drwxr-xr-x  2 user user 4.0K May  1 10:15 Documents</span></code></pre>
+        </div>
+
+        <h4>Common options for <code>ls</code></h4>
+        <table class="ref-table">
+            <thead><tr><th>Option</th><th>Effect</th></tr></thead>
+            <tbody>
+                <tr><td>-l</td><td>Long format — shows permissions, owner, size, and date</td></tr>
+                <tr><td>-a</td><td>Show <strong>all</strong> files, including hidden ones (names starting with <code>.</code>)</td></tr>
+                <tr><td>-h</td><td>Human-readable sizes (1K, 234M, 2G instead of raw bytes)</td></tr>
+                <tr><td>-t</td><td>Sort by modification time (newest first)</td></tr>
+                <tr><td>-R</td><td>Recursive — also list subdirectories</td></tr>
+            </tbody>
+        </table>
+
+        <div class="callout callout-tip">
+            <div class="callout-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                Tip
+            </div>
+            <p>You can combine options: <code>ls -lah</code> is the same as <code>ls -l -a -h</code>. This shorthand is called <strong>option bundling</strong> and works with most commands.</p>
+        </div>
+
+        <h3><code>cd</code> — Move to another directory</h3>
+
+        <p><code>cd</code> stands for <strong>Change Directory</strong>. It's how you "walk" to a different folder.</p>
+
+        <div class="code-block">
+            <div class="code-header">
+                <span class="code-label">Terminal</span>
+                <div class="code-dots"><span></span><span></span><span></span></div>
+            </div>
+            <pre><code><span class="hl-comment"># Move into a subdirectory</span>
+<span class="hl-prompt">$ </span><span class="hl-command">cd</span> <span class="hl-path">Documents</span>
+
+<span class="hl-comment"># Go back one level (to the parent directory)</span>
+<span class="hl-prompt">$ </span><span class="hl-command">cd</span> <span class="hl-path">..</span>
+
+<span class="hl-comment"># Go straight home, from anywhere</span>
+<span class="hl-prompt">$ </span><span class="hl-command">cd</span> <span class="hl-path">~</span>
+
+<span class="hl-comment"># Jump to an absolute path</span>
+<span class="hl-prompt">$ </span><span class="hl-command">cd</span> <span class="hl-path">/var/log</span>
+
+<span class="hl-comment"># Go back to the previous directory</span>
+<span class="hl-prompt">$ </span><span class="hl-command">cd</span> <span class="hl-path">-</span></code></pre>
+        </div>
+
+        <h4>Key path shortcuts</h4>
+        <table class="ref-table">
+            <thead><tr><th>Symbol</th><th>Meaning</th></tr></thead>
+            <tbody>
+                <tr><td>/</td><td>Root of the file system (the very top)</td></tr>
+                <tr><td>~</td><td>Your home directory (e.g. <code>/home/user</code>)</td></tr>
+                <tr><td>.</td><td>Current directory</td></tr>
+                <tr><td>..</td><td>Parent directory (one level up)</td></tr>
+                <tr><td>-</td><td>Previous directory you were in</td></tr>
+            </tbody>
+        </table>
+
+        <div class="exercise">
+            <div class="exercise-label">Practice — Try it yourself</div>
+            <div class="exercise-title">Explore your file system</div>
+            <ol>
+                <li>Open your terminal. Run <code>pwd</code> to see where you are.</li>
+                <li>Run <code>ls -la</code> to see everything in your home directory (including hidden files).</li>
+                <li>Move into <code>Documents</code> with <code>cd Documents</code>, then confirm with <code>pwd</code>.</li>
+                <li>Go back home with <code>cd ~</code>.</li>
+                <li>Try <code>cd /</code> to visit the root, run <code>ls</code>, then go back home.</li>
+            </ol>
+            <details>
+                <summary>Show expected output</summary>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="code-label">Expected</span>
+                        <div class="code-dots"><span></span><span></span><span></span></div>
+                    </div>
+                    <pre><code><span class="hl-prompt">$ </span><span class="hl-command">pwd</span>
+<span class="hl-output">/home/user</span>
+<span class="hl-prompt">$ </span><span class="hl-command">cd</span> <span class="hl-path">Documents</span>
+<span class="hl-prompt">$ </span><span class="hl-command">pwd</span>
+<span class="hl-output">/home/user/Documents</span>
+<span class="hl-prompt">$ </span><span class="hl-command">cd</span> <span class="hl-path">~</span>
+<span class="hl-prompt">$ </span><span class="hl-command">pwd</span>
+<span class="hl-output">/home/user</span></code></pre>
+                </div>
+            </details>
+        </div>
+    </section>
+
+    <!-- SECTION 3: FILE MANAGEMENT -->
+    <section class="section" id="files">
+        <h2>3. Managing files and directories</h2>
+
+        <p>Now that you can navigate, let's learn to create, copy, move, and delete things. These are the most common operations you'll do every day in the terminal.</p>
+
+        <h3>Creating files and directories</h3>
+
+        <div class="code-block">
+            <div class="code-header">
+                <span class="code-label">Terminal</span>
+                <div class="code-dots"><span></span><span></span><span></span></div>
+            </div>
+            <pre><code><span class="hl-comment"># Create an empty file</span>
+<span class="hl-prompt">$ </span><span class="hl-command">touch</span> <span class="hl-path">notes.txt</span>
+
+<span class="hl-comment"># Create a directory</span>
+<span class="hl-prompt">$ </span><span class="hl-command">mkdir</span> <span class="hl-path">my_project</span>
+
+<span class="hl-comment"># Create nested directories in one go (-p = parents)</span>
+<span class="hl-prompt">$ </span><span class="hl-command">mkdir</span> <span class="hl-flag">-p</span> <span class="hl-path">my_project/src/utils</span></code></pre>
+        </div>
+
+        <h3>Copying, moving, and renaming</h3>
+
+        <div class="code-block">
+            <div class="code-header">
+                <span class="code-label">Terminal</span>
+                <div class="code-dots"><span></span><span></span><span></span></div>
+            </div>
+            <pre><code><span class="hl-comment"># Copy a file</span>
+<span class="hl-prompt">$ </span><span class="hl-command">cp</span> <span class="hl-path">notes.txt</span> <span class="hl-path">notes_backup.txt</span>
+
+<span class="hl-comment"># Copy a directory (must use -r for recursive)</span>
+<span class="hl-prompt">$ </span><span class="hl-command">cp</span> <span class="hl-flag">-r</span> <span class="hl-path">my_project/</span> <span class="hl-path">my_project_backup/</span>
+
+<span class="hl-comment"># Move a file to another directory</span>
+<span class="hl-prompt">$ </span><span class="hl-command">mv</span> <span class="hl-path">notes.txt</span> <span class="hl-path">Documents/</span>
+
+<span class="hl-comment"># Rename a file (mv with a new name, same location)</span>
+<span class="hl-prompt">$ </span><span class="hl-command">mv</span> <span class="hl-path">old_name.txt</span> <span class="hl-path">new_name.txt</span></code></pre>
+        </div>
+
+        <div class="callout callout-analogy">
+            <div class="callout-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                Analogy
+            </div>
+            <p><code>cp</code> is like photocopying a document — the original stays, and you get a duplicate. <code>mv</code> is like physically picking up a document and putting it somewhere else — or writing a new label on its folder (renaming).</p>
+        </div>
+
+        <h3>Deleting files and directories</h3>
+
+        <div class="code-block">
+            <div class="code-header">
+                <span class="code-label">Terminal</span>
+                <div class="code-dots"><span></span><span></span><span></span></div>
+            </div>
+            <pre><code><span class="hl-comment"># Delete a file</span>
+<span class="hl-prompt">$ </span><span class="hl-command">rm</span> <span class="hl-path">notes_backup.txt</span>
+
+<span class="hl-comment"># Delete an empty directory</span>
+<span class="hl-prompt">$ </span><span class="hl-command">rmdir</span> <span class="hl-path">empty_folder/</span>
+
+<span class="hl-comment"># Delete a directory and everything inside it</span>
+<span class="hl-prompt">$ </span><span class="hl-command">rm</span> <span class="hl-flag">-r</span> <span class="hl-path">my_project_backup/</span></code></pre>
+        </div>
+
+        <div class="callout callout-danger">
+            <div class="callout-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                Warning — No trash can in Bash
+            </div>
+            <p><code>rm</code> is permanent. There is no "Recycle Bin" in the terminal. Once a file is deleted with <code>rm</code>, it's gone. Always double-check before running <code>rm -r</code>, especially with wildcards like <code>*</code>.</p>
+        </div>
+
+        <h3>Viewing file content</h3>
+
+        <div class="code-block">
+            <div class="code-header">
+                <span class="code-label">Terminal</span>
+                <div class="code-dots"><span></span><span></span><span></span></div>
+            </div>
+            <pre><code><span class="hl-comment"># Print entire file content to the terminal</span>
+<span class="hl-prompt">$ </span><span class="hl-command">cat</span> <span class="hl-path">notes.txt</span>
+
+<span class="hl-comment"># View a long file page by page (press q to quit)</span>
+<span class="hl-prompt">$ </span><span class="hl-command">less</span> <span class="hl-path">large_log.txt</span>
+
+<span class="hl-comment"># Show only the first 10 lines</span>
+<span class="hl-prompt">$ </span><span class="hl-command">head</span> <span class="hl-path">large_log.txt</span>
+
+<span class="hl-comment"># Show only the last 10 lines</span>
+<span class="hl-prompt">$ </span><span class="hl-command">tail</span> <span class="hl-path">large_log.txt</span></code></pre>
+        </div>
+
+        <table class="ref-table">
+            <thead><tr><th>Command</th><th>Best used when…</th></tr></thead>
+            <tbody>
+                <tr><td>cat</td><td>The file is short (a few lines). Dumps everything at once.</td></tr>
+                <tr><td>less</td><td>The file is long. Lets you scroll up/down. Press <code>q</code> to exit.</td></tr>
+                <tr><td>head</td><td>You just want to peek at the beginning of a file.</td></tr>
+                <tr><td>tail</td><td>You want to see the end — great for checking recent log entries.</td></tr>
+            </tbody>
+        </table>
+
+        <div class="exercise">
+            <div class="exercise-label">Practice — Try it yourself</div>
+            <div class="exercise-title">File management drill</div>
+            <ol>
+                <li>Create a directory called <code>bash_practice</code>.</li>
+                <li>Inside it, create three files: <code>file1.txt</code>, <code>file2.txt</code>, <code>file3.txt</code>.</li>
+                <li>Copy <code>file1.txt</code> to <code>file1_backup.txt</code>.</li>
+                <li>Rename <code>file2.txt</code> to <code>renamed.txt</code>.</li>
+                <li>Delete <code>file3.txt</code>.</li>
+                <li>List the contents of <code>bash_practice</code> to verify.</li>
+            </ol>
+            <details>
+                <summary>Show solution</summary>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="code-label">Solution</span>
+                        <div class="code-dots"><span></span><span></span><span></span></div>
+                    </div>
+                    <pre><code><span class="hl-prompt">$ </span><span class="hl-command">mkdir</span> <span class="hl-path">bash_practice</span>
+<span class="hl-prompt">$ </span><span class="hl-command">cd</span> <span class="hl-path">bash_practice</span>
+<span class="hl-prompt">$ </span><span class="hl-command">touch</span> <span class="hl-path">file1.txt file2.txt file3.txt</span>
+<span class="hl-prompt">$ </span><span class="hl-command">cp</span> <span class="hl-path">file1.txt</span> <span class="hl-path">file1_backup.txt</span>
+<span class="hl-prompt">$ </span><span class="hl-command">mv</span> <span class="hl-path">file2.txt</span> <span class="hl-path">renamed.txt</span>
+<span class="hl-prompt">$ </span><span class="hl-command">rm</span> <span class="hl-path">file3.txt</span>
+<span class="hl-prompt">$ </span><span class="hl-command">ls</span>
+<span class="hl-output">file1.txt  file1_backup.txt  renamed.txt</span></code></pre>
+                </div>
+            </details>
+        </div>
+    </section>
+
+    <!-- SECTION 4: SEARCHING -->
+    <section class="section" id="searching">
+        <h2>4. Searching inside files with <code>grep</code></h2>
+
+        <p>When you have dozens or hundreds of files, you need a way to find specific text without opening each one. That's what <code>grep</code> does — it searches for patterns inside files and shows you the matching lines.</p>
+
+        <div class="callout callout-analogy">
+            <div class="callout-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                Analogy
+            </div>
+            <p><code>grep</code> is like using <code>Ctrl + F</code> in your browser, but supercharged: it can search across multiple files, entire folders, and even ignore uppercase/lowercase differences — all in a single command.</p>
+        </div>
+
+        <h3>Basic syntax</h3>
+
+        <div class="code-block">
+            <div class="code-header">
+                <span class="code-label">Terminal</span>
+                <div class="code-dots"><span></span><span></span><span></span></div>
+            </div>
+            <pre><code><span class="hl-comment"># Search for a word in a file</span>
+<span class="hl-prompt">$ </span><span class="hl-command">grep</span> <span class="hl-string">"error"</span> <span class="hl-path">logfile.txt</span>
+
+<span class="hl-comment"># Case-insensitive search (-i)</span>
+<span class="hl-prompt">$ </span><span class="hl-command">grep</span> <span class="hl-flag">-i</span> <span class="hl-string">"error"</span> <span class="hl-path">logfile.txt</span>
+
+<span class="hl-comment"># Search recursively in a folder (-r)</span>
+<span class="hl-prompt">$ </span><span class="hl-command">grep</span> <span class="hl-flag">-r</span> <span class="hl-string">"password"</span> <span class="hl-path">/etc/</span>
+
+<span class="hl-comment"># Show line numbers (-n)</span>
+<span class="hl-prompt">$ </span><span class="hl-command">grep</span> <span class="hl-flag">-n</span> <span class="hl-string">"TODO"</span> <span class="hl-path">app.py</span></code></pre>
+        </div>
+
+        <div class="callout callout-warning">
+            <div class="callout-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                Common mistake
+            </div>
+            <p>The pattern comes <strong>before</strong> the file name: <code>grep "word" file.txt</code>. Writing it the other way around (<code>grep file.txt "word"</code>) will not work as expected.</p>
+        </div>
+
+        <h4>Useful <code>grep</code> options</h4>
+        <table class="ref-table">
+            <thead><tr><th>Option</th><th>Effect</th></tr></thead>
+            <tbody>
+                <tr><td>-i</td><td>Ignore case (matches "Error", "ERROR", "error")</td></tr>
+                <tr><td>-r</td><td>Search recursively through subdirectories</td></tr>
+                <tr><td>-n</td><td>Show line numbers alongside matches</td></tr>
+                <tr><td>-c</td><td>Count the number of matching lines (don't show them)</td></tr>
+                <tr><td>-v</td><td>Invert: show lines that do <em>not</em> match</td></tr>
+                <tr><td>-l</td><td>Only show file names that contain a match</td></tr>
+            </tbody>
+        </table>
+
+        <div class="callout callout-tip">
+            <div class="callout-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                Cybersecurity use case
+            </div>
+            <p>In incident response, <code>grep</code> is one of the first tools you'll reach for. Searching log files for suspicious IP addresses, failed login attempts, or specific error codes — all of this starts with <code>grep</code>.</p>
+        </div>
+    </section>
+
+    <!-- SECTION 5: REDIRECTIONS AND PIPES -->
+    <section class="section" id="plumbing">
+        <h2>5. Redirections and pipes</h2>
+
+        <p>So far, every command has printed its output to the screen. But what if you want to save that output to a file, or use it as input for another command? That's where <strong>redirections</strong> and <strong>pipes</strong> come in. This is where Bash starts to feel powerful.</p>
+
+        <h3>Output redirection</h3>
+
+        <p>You can redirect the output of any command into a file instead of displaying it on screen.</p>
+
+        <div class="code-block">
+            <div class="code-header">
+                <span class="code-label">Terminal</span>
+                <div class="code-dots"><span></span><span></span><span></span></div>
+            </div>
+            <pre><code><span class="hl-comment"># Write output to a file (creates or OVERWRITES the file)</span>
+<span class="hl-prompt">$ </span><span class="hl-command">ls</span> <span class="hl-flag">-l</span> <span class="hl-redirect">&gt;</span> <span class="hl-path">file_list.txt</span>
+
+<span class="hl-comment"># Append output to a file (adds to the end, no overwrite)</span>
+<span class="hl-prompt">$ </span><span class="hl-command">echo</span> <span class="hl-string">"New entry"</span> <span class="hl-redirect">&gt;&gt;</span> <span class="hl-path">log.txt</span></code></pre>
+        </div>
+
+        <div class="visual-box">
+            <div class="diagram"><span class="hl-accent">command</span> ──<span class="hl-warning"> &gt; </span>──▶ <span class="hl-info">file</span>     <span class="hl-comment">Overwrite (replace content)</span>
+<span class="hl-accent">command</span> ──<span class="hl-warning"> &gt;&gt;</span>──▶ <span class="hl-info">file</span>     <span class="hl-comment">Append (add to the end)</span></div>
+            <div class="visual-caption">One arrow <code>&gt;</code> replaces the file. Two arrows <code>&gt;&gt;</code> adds to it. Remember: one is destructive, two is safe.</div>
+        </div>
+
+        <h3>Pipes — Chaining commands together</h3>
+
+        <p>The pipe symbol <code>|</code> takes the output of one command and feeds it directly as input to the next. This lets you build powerful one-liners by chaining simple commands.</p>
+
+        <div class="callout callout-analogy">
+            <div class="callout-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                Analogy
+            </div>
+            <p>Think of pipes like an assembly line in a factory. Each worker (command) does one specific job, then passes the result to the next worker. No single worker does everything — but together, they produce the finished product.</p>
+        </div>
+
+        <div class="code-block">
+            <div class="code-header">
+                <span class="code-label">Terminal</span>
+                <div class="code-dots"><span></span><span></span><span></span></div>
+            </div>
+            <pre><code><span class="hl-comment"># List files, then filter to show only .txt files</span>
+<span class="hl-prompt">$ </span><span class="hl-command">ls</span> <span class="hl-flag">-l</span> <span class="hl-pipe">|</span> <span class="hl-command">grep</span> <span class="hl-string">".txt"</span>
+
+<span class="hl-comment"># Count the number of lines in a file</span>
+<span class="hl-prompt">$ </span><span class="hl-command">cat</span> <span class="hl-path">data.csv</span> <span class="hl-pipe">|</span> <span class="hl-command">wc</span> <span class="hl-flag">-l</span>
+
+<span class="hl-comment"># Find running Firefox processes</span>
+<span class="hl-prompt">$ </span><span class="hl-command">ps</span> <span class="hl-flag">aux</span> <span class="hl-pipe">|</span> <span class="hl-command">grep</span> <span class="hl-string">"firefox"</span>
+
+<span class="hl-comment"># Sort a file and remove duplicate lines</span>
+<span class="hl-prompt">$ </span><span class="hl-command">sort</span> <span class="hl-path">names.txt</span> <span class="hl-pipe">|</span> <span class="hl-command">uniq</span>
+
+<span class="hl-comment"># Chain three commands: find errors, count them, save result</span>
+<span class="hl-prompt">$ </span><span class="hl-command">grep</span> <span class="hl-string">"ERROR"</span> <span class="hl-path">server.log</span> <span class="hl-pipe">|</span> <span class="hl-command">wc</span> <span class="hl-flag">-l</span> <span class="hl-redirect">&gt;</span> <span class="hl-path">error_count.txt</span></code></pre>
+        </div>
+
+        <div class="visual-box">
+            <div class="diagram"><span class="hl-accent">command1</span> ──<span class="hl-danger"> | </span>──▶ <span class="hl-accent">command2</span> ──<span class="hl-danger"> | </span>──▶ <span class="hl-accent">command3</span> ──<span class="hl-warning"> &gt; </span>──▶ <span class="hl-info">file</span>
+
+<span class="hl-comment">Example:</span>
+<span class="hl-accent">grep "ERR" log</span> ──<span class="hl-danger"> | </span>──▶ <span class="hl-accent">sort</span> ──<span class="hl-danger"> | </span>──▶ <span class="hl-accent">uniq -c</span> ──<span class="hl-warning"> &gt; </span>──▶ <span class="hl-info">report.txt</span></div>
+            <div class="visual-caption">You can combine pipes and redirections. The output flows left to right, and the final result can be saved to a file.</div>
+        </div>
+
+        <div class="exercise">
+            <div class="exercise-label">Practice — Try it yourself</div>
+            <div class="exercise-title">Pipes challenge</div>
+            <p>Use pipes to answer this question: <em>How many directories are in <code>/etc</code>?</em></p>
+            <p>Hint: <code>ls -l</code> shows a <code>d</code> at the beginning of the line for directories. Combine <code>ls</code>, <code>grep</code>, and <code>wc</code>.</p>
+            <details>
+                <summary>Show solution</summary>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="code-label">Solution</span>
+                        <div class="code-dots"><span></span><span></span><span></span></div>
+                    </div>
+                    <pre><code><span class="hl-prompt">$ </span><span class="hl-command">ls</span> <span class="hl-flag">-l</span> <span class="hl-path">/etc</span> <span class="hl-pipe">|</span> <span class="hl-command">grep</span> <span class="hl-string">"^d"</span> <span class="hl-pipe">|</span> <span class="hl-command">wc</span> <span class="hl-flag">-l</span></code></pre>
+                </div>
+                <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.5rem;"><code>^d</code> means "lines starting with d" — that's a <strong>regular expression</strong>, which you'll learn more about in a future lesson.</p>
+            </details>
+        </div>
+    </section>
+
+    <!-- SECTION 6: TEXT EDITORS -->
+    <section class="section" id="editors">
+        <h2>6. Editing files from the terminal</h2>
+
+        <p>Sometimes you need to edit a file directly on a remote server, or quickly tweak a configuration file without leaving the terminal. That's where terminal-based text editors come in. The two most common are <strong>Nano</strong> and <strong>Vim</strong>.</p>
+
+        <div class="comparison">
+            <div class="comparison-card">
+                <h4>Nano</h4>
+                <div class="subtitle">The straightforward one — start here</div>
+                <ul>
+                    <li>Works immediately — just type</li>
+                    <li>Shortcuts are shown at the bottom</li>
+                    <li>Pre-installed on most systems</li>
+                    <li>Perfect for quick config edits</li>
+                </ul>
+            </div>
+            <div class="comparison-card">
+                <h4>Vim</h4>
+                <div class="subtitle">The powerful one — learn over time</div>
+                <ul>
+                    <li>Has "modes" (normal, insert, command)</li>
+                    <li>Steep learning curve, high ceiling</li>
+                    <li>Extremely fast once mastered</li>
+                    <li>Preferred by sysadmins and power users</li>
+                </ul>
+            </div>
+        </div>
+
+        <h3>Nano — Quick start</h3>
+
+        <div class="code-block">
+            <div class="code-header">
+                <span class="code-label">Terminal</span>
+                <div class="code-dots"><span></span><span></span><span></span></div>
+            </div>
+            <pre><code><span class="hl-comment"># Open (or create) a file in Nano</span>
+<span class="hl-prompt">$ </span><span class="hl-command">nano</span> <span class="hl-path">myfile.txt</span></code></pre>
+        </div>
+
+        <p>Once inside Nano, you can type immediately. The shortcuts at the bottom of the screen use <code>^</code> to mean the Ctrl key.</p>
+
+        <table class="ref-table">
+            <thead><tr><th>Shortcut</th><th>Action</th></tr></thead>
+            <tbody>
+                <tr><td>Ctrl + O</td><td>Save the file (then press Enter to confirm)</td></tr>
+                <tr><td>Ctrl + X</td><td>Exit Nano (will ask to save if unsaved changes)</td></tr>
+                <tr><td>Ctrl + W</td><td>Search for text within the file</td></tr>
+                <tr><td>Ctrl + K</td><td>Cut the current line</td></tr>
+                <tr><td>Ctrl + U</td><td>Paste the cut line</td></tr>
+            </tbody>
+        </table>
+
+        <h3>Vim — Quick start</h3>
+
+        <div class="code-block">
+            <div class="code-header">
+                <span class="code-label">Terminal</span>
+                <div class="code-dots"><span></span><span></span><span></span></div>
+            </div>
+            <pre><code><span class="hl-comment"># Open (or create) a file in Vim</span>
+<span class="hl-prompt">$ </span><span class="hl-command">vim</span> <span class="hl-path">myfile.txt</span></code></pre>
+        </div>
+
+        <p>Vim starts in <strong>Normal mode</strong> — pressing keys executes commands, not typing. This surprises every beginner. Here's the minimum you need to survive:</p>
+
+        <table class="ref-table">
+            <thead><tr><th>Action</th><th>Keys</th></tr></thead>
+            <tbody>
+                <tr><td>Start typing</td><td>Press <code>i</code> (enters Insert mode)</td></tr>
+                <tr><td>Stop typing</td><td>Press <code>Esc</code> (back to Normal mode)</td></tr>
+                <tr><td>Save</td><td>Type <code>:w</code> then Enter</td></tr>
+                <tr><td>Quit</td><td>Type <code>:q</code> then Enter</td></tr>
+                <tr><td>Save and quit</td><td>Type <code>:wq</code> then Enter</td></tr>
+                <tr><td>Quit without saving</td><td>Type <code>:q!</code> then Enter</td></tr>
+            </tbody>
+        </table>
+
+        <div class="callout callout-tip">
+            <div class="callout-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                Recommendation
+            </div>
+            <p>Start with <strong>Nano</strong> for day-to-day use. Once you're comfortable in the terminal, try Vim — it's faster for large-scale editing, and knowing the basics is expected in many cybersecurity and sysadmin roles. You can run <code>vimtutor</code> in your terminal for a free interactive tutorial.</p>
+        </div>
+
+        <div class="exercise">
+            <div class="exercise-label">Practice — Try it yourself</div>
+            <div class="exercise-title">Create and edit a file</div>
+            <ol>
+                <li>Open a new file with <code>nano shopping_list.txt</code>.</li>
+                <li>Type three items, one per line.</li>
+                <li>Save with <code>Ctrl + O</code>, then exit with <code>Ctrl + X</code>.</li>
+                <li>Verify the content with <code>cat shopping_list.txt</code>.</li>
+            </ol>
+        </div>
+    </section>
+
+    <!-- SECTION 7: GETTING HELP -->
+    <section class="section">
+        <h2>7. Getting help</h2>
+
+        <p>You don't need to memorize every option for every command. Bash has built-in ways to look things up.</p>
+
+        <div class="code-block">
+            <div class="code-header">
+                <span class="code-label">Terminal</span>
+                <div class="code-dots"><span></span><span></span><span></span></div>
+            </div>
+            <pre><code><span class="hl-comment"># Open the full manual for a command</span>
+<span class="hl-prompt">$ </span><span class="hl-command">man</span> <span class="hl-path">ls</span>
+
+<span class="hl-comment"># Quick summary of what a command does</span>
+<span class="hl-prompt">$ </span><span class="hl-command">whatis</span> <span class="hl-path">grep</span>
+
+<span class="hl-comment"># Many commands also support --help</span>
+<span class="hl-prompt">$ </span><span class="hl-command">grep</span> <span class="hl-flag">--help</span></code></pre>
+        </div>
+
+        <div class="callout callout-tip">
+            <div class="callout-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                Tip
+            </div>
+            <p>Inside <code>man</code>, use arrow keys to scroll, <code>/word</code> to search, and <code>q</code> to quit. It works just like <code>less</code>.</p>
+        </div>
+    </section>
+
+    <!-- CHEAT SHEET -->
+    <section class="section">
+        <h2>Quick reference — Command cheat sheet</h2>
+
+        <table class="ref-table">
+            <thead><tr><th>Command</th><th>Purpose</th><th>Example</th></tr></thead>
+            <tbody>
+                <tr><td>pwd</td><td>Show current directory</td><td><code>pwd</code></td></tr>
+                <tr><td>ls</td><td>List directory contents</td><td><code>ls -lah</code></td></tr>
+                <tr><td>cd</td><td>Change directory</td><td><code>cd ~/Documents</code></td></tr>
+                <tr><td>touch</td><td>Create empty file</td><td><code>touch notes.txt</code></td></tr>
+                <tr><td>mkdir</td><td>Create directory</td><td><code>mkdir -p a/b/c</code></td></tr>
+                <tr><td>cp</td><td>Copy</td><td><code>cp -r src/ dest/</code></td></tr>
+                <tr><td>mv</td><td>Move or rename</td><td><code>mv old.txt new.txt</code></td></tr>
+                <tr><td>rm</td><td>Delete</td><td><code>rm -r folder/</code></td></tr>
+                <tr><td>cat</td><td>Print file content</td><td><code>cat file.txt</code></td></tr>
+                <tr><td>less</td><td>View file page by page</td><td><code>less log.txt</code></td></tr>
+                <tr><td>head / tail</td><td>View start / end of file</td><td><code>tail -20 log.txt</code></td></tr>
+                <tr><td>grep</td><td>Search text in files</td><td><code>grep -rn "err" .</code></td></tr>
+                <tr><td>|</td><td>Pipe output to next command</td><td><code>ls | grep ".py"</code></td></tr>
+                <tr><td>> / >></td><td>Redirect to file</td><td><code>echo "hi" >> log.txt</code></td></tr>
+                <tr><td>man</td><td>Read the manual</td><td><code>man grep</code></td></tr>
+                <tr><td>nano / vim</td><td>Edit files in terminal</td><td><code>nano config.txt</code></td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <!-- CONCLUSION -->
+    <section class="section">
+        <h2>What's next?</h2>
+
+        <p>You now have the core vocabulary to work with the command line. Like any language, fluency comes from practice: try to do your daily file management in the terminal instead of the graphical file manager for a week. You'll be surprised how fast it becomes natural.</p>
+
+        <p>In upcoming lessons, we'll build on these foundations with <strong>file permissions and ownership</strong>, <strong>environment variables and shell configuration</strong>, <strong>writing Bash scripts</strong> (automating sequences of commands), and <strong>networking commands</strong> — essential for cybersecurity work.</p>
+    </section>
+
+    <!-- RESOURCES -->
+    <div class="footer">
+        <h3>Resources to go further</h3>
+        <ul>
+            <li><a href="https://linuxcommand.org/lc3_learning_the_shell.php" target="_blank">LinuxCommand.org</a> — A free, well-structured online book on learning the shell</li>
+            <li><a href="https://explainshell.com/" target="_blank">ExplainShell</a> — Paste any command and get a visual breakdown of every argument</li>
+            <li><a href="https://overthewire.org/wargames/bandit/" target="_blank">OverTheWire: Bandit</a> — A free wargame that teaches Linux fundamentals through cybersecurity challenges</li>
+            <li><a href="https://www.gnu.org/software/bash/manual/bash.html" target="_blank">GNU Bash Manual</a> — The official, comprehensive reference</li>
+        </ul>
+    </div>
+
+</div>
+
+<!-- Scroll Progress Script -->
+<script>
+    window.addEventListener('scroll', () => {
+        const scrollTop = document.documentElement.scrollTop;
+        const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const progress = (scrollTop / scrollHeight) * 100;
+        document.getElementById('progressBar').style.width = progress + '%';
+    });
+
+    // Active nav link
+    const sections = document.querySelectorAll('.section[id]');
+    const navLinks = document.querySelectorAll('.nav-links a');
+    
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                navLinks.forEach(link => link.classList.remove('active'));
+                const active = document.querySelector(`.nav-links a[href="#${entry.target.id}"]`);
+                if (active) active.classList.add('active');
+            }
+        });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+
+    sections.forEach(section => observer.observe(section));
+</script>
+
+</body>
+</html>
